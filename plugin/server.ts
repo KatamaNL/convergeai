@@ -43,7 +43,7 @@ import { randomBytes } from 'crypto'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, renameSync, realpathSync, chmodSync } from 'fs'
 import { homedir } from 'os'
 import { join, sep } from 'path'
-import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, type BrakeState, type SenderKind } from './logic'
+import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, convergeFields, mayUpdateBrake, type BrakeState, type SenderKind } from './logic'
 
 const STATE_DIR = process.env.CONVERGEAI_STATE_DIR ?? join(homedir(), '.claude', 'channels', 'convergeai')
 const ACCESS_FILE = join(STATE_DIR, 'access.json')
@@ -178,6 +178,7 @@ function readAccessFile(): Access {
       replyToMode: parsed.replyToMode,
       textChunkLimit: parsed.textChunkLimit,
       chunkMode: parsed.chunkMode,
+      ...convergeFields(parsed as Record<string, unknown>),
     }
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return defaultAccess()
@@ -943,7 +944,9 @@ client.on('messageCreate', msg => {
 
   if (msg.channel.type !== ChannelType.DM) {
     const channelId = msg.channel.isThread() ? msg.channel.parentId ?? msg.channelId : msg.channelId
-    if (access.groups[channelId]) {
+    const policy = access.groups[channelId]
+    if (policy) {
+      if (!mayUpdateBrake(kind, msg.author.id, access.dmPolicy, policy.allowFrom ?? [])) return
       const max = access.maxAgentTurns ?? 100
       const r = nextBrake(brakes.get(channelId) ?? initialBrake(), kind, msg.content, max)
       brakes.set(channelId, r.state)

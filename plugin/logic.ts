@@ -89,3 +89,29 @@ export function findSecret(text: string): string | null {
   }
   return null
 }
+
+/** De convergeAI-velden uit een geparste access.json, gevalideerd. */
+export function convergeFields(parsed: Record<string, unknown>): { peerBots?: string[]; maxAgentTurns?: number } {
+  const peers = Array.isArray(parsed.peerBots) ? parsed.peerBots.filter((p): p is string => typeof p === 'string') : undefined
+  const max = parsed.maxAgentTurns
+  return {
+    peerBots: peers,
+    maxAgentTurns: typeof max === 'number' && Number.isInteger(max) && max > 0 ? max : undefined,
+  }
+}
+
+/**
+ * Mag dit bericht de rem bijwerken (tellen, pauze of verder)? Dezelfde afzenderregels als
+ * de poort: niets bij dmPolicy disabled, en mensen alleen als ze in de kanaal-allowFrom staan
+ * (lege lijst = iedereen). Agents en de eigen bot tellen altijd mee.
+ */
+export function mayUpdateBrake(
+  kind: Exclude<SenderKind, 'unknown-bot'>,
+  authorId: string,
+  dmPolicy: string,
+  groupAllowFrom: string[],
+): boolean {
+  if (dmPolicy === 'disabled') return false
+  if (kind === 'agent' || kind === 'self') return true
+  return groupAllowFrom.length === 0 || groupAllowFrom.includes(authorId)
+}

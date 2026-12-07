@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake } from './logic'
+import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake, convergeFields, mayUpdateBrake } from './logic'
 
 const OWNER = '100'
 const RUBEN = '200'
@@ -137,5 +137,36 @@ describe('findSecret', () => {
   test('git-sha van 40 tekens telt niet, korte hex ook niet', () => {
     expect(findSecret('commit d2ba5e92559c')).toBeNull()
     expect(findSecret('sha d2ba5e92559c0123456789abcdef0123456789ab')).toBeNull()
+  })
+})
+
+describe('convergeFields (inlezen van access.json)', () => {
+  test('neemt peerBots en maxAgentTurns over', () => {
+    expect(convergeFields({ peerBots: ['800', '801'], maxAgentTurns: 42 })).toEqual({ peerBots: ['800', '801'], maxAgentTurns: 42 })
+  })
+  test('ontbrekende velden blijven weg', () => {
+    expect(convergeFields({})).toEqual({ peerBots: undefined, maxAgentTurns: undefined })
+  })
+  test('ongeldige waarden worden genegeerd', () => {
+    expect(convergeFields({ peerBots: 'x', maxAgentTurns: -3 })).toEqual({ peerBots: undefined, maxAgentTurns: undefined })
+    expect(convergeFields({ peerBots: ['800', 5], maxAgentTurns: 2.5 })).toEqual({ peerBots: ['800'], maxAgentTurns: undefined })
+  })
+})
+
+describe('mayUpdateBrake (wie telt mee voor de rem)', () => {
+  test('dmPolicy disabled: niemand', () => {
+    expect(mayUpdateBrake('owner', OWNER, 'disabled', [])).toBe(false)
+    expect(mayUpdateBrake('agent', PEER_BOT, 'disabled', [])).toBe(false)
+  })
+  test('zonder kanaal-allowFrom telt elke mens', () => {
+    expect(mayUpdateBrake('human', RUBEN, 'allowlist', [])).toBe(true)
+  })
+  test('met kanaal-allowFrom telt een mens buiten de lijst niet (geen pauze of verder)', () => {
+    expect(mayUpdateBrake('human', RUBEN, 'allowlist', [OWNER])).toBe(false)
+    expect(mayUpdateBrake('owner', OWNER, 'allowlist', [OWNER])).toBe(true)
+  })
+  test('agents en de eigen bot tellen altijd mee', () => {
+    expect(mayUpdateBrake('agent', PEER_BOT, 'allowlist', [OWNER])).toBe(true)
+    expect(mayUpdateBrake('self', SELF_BOT, 'allowlist', [OWNER])).toBe(true)
   })
 })
