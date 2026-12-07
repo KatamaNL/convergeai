@@ -43,7 +43,7 @@ import { randomBytes } from 'crypto'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, renameSync, realpathSync, chmodSync } from 'fs'
 import { homedir } from 'os'
 import { join, sep } from 'path'
-import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, convergeFields, mayUpdateBrake, type BrakeState, type SenderKind } from './logic'
+import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, convergeFields, mayUpdateBrake, groupSenderAllowed, type BrakeState, type SenderKind } from './logic'
 
 const STATE_DIR = process.env.CONVERGEAI_STATE_DIR ?? join(homedir(), '.claude', 'channels', 'convergeai')
 const ACCESS_FILE = join(STATE_DIR, 'access.json')
@@ -301,7 +301,7 @@ async function gate(msg: Message): Promise<GateResult> {
   if (!policy) return { action: 'drop' }
   const groupAllowFrom = policy.allowFrom ?? []
   const requireMention = policy.requireMention ?? true
-  if (groupAllowFrom.length > 0 && !groupAllowFrom.includes(senderId)) {
+  if (!groupSenderAllowed(senderId, msg.author.bot, groupAllowFrom, access.peerBots ?? [])) {
     return { action: 'drop' }
   }
   if (requireMention && !(await isMentioned(msg, access.mentionPatterns))) {

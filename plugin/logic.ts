@@ -115,3 +115,9 @@ export function mayUpdateBrake(
   if (kind === 'agent' || kind === 'self') return true
   return groupAllowFrom.length === 0 || groupAllowFrom.includes(authorId)
 }
+
+/** Kanaalpoort: lege allowFrom = iedereen; peer-bots komen altijd binnen. */
+export function groupSenderAllowed(senderId: string, isBot: boolean, groupAllowFrom: string[], peerBots: string[]): boolean {
+  if (groupAllowFrom.length === 0 || groupAllowFrom.includes(senderId)) return true
+  return isBot && peerBots.includes(senderId)
+}

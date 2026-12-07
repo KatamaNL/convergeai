@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake, convergeFields, mayUpdateBrake } from './logic'
+import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake, convergeFields, mayUpdateBrake, groupSenderAllowed } from './logic'
 
 const OWNER = '100'
 const RUBEN = '200'
@@ -174,5 +174,20 @@ describe('mayUpdateBrake (wie telt mee voor de rem)', () => {
   test('agents en de eigen bot tellen altijd mee', () => {
     expect(mayUpdateBrake('agent', PEER_BOT, 'allowlist', [OWNER])).toBe(true)
     expect(mayUpdateBrake('self', SELF_BOT, 'allowlist', [OWNER])).toBe(true)
+  })
+})
+
+describe('groupSenderAllowed (poort per kanaal)', () => {
+  test('lege kanaal-allowFrom laat iedereen toe', () => {
+    expect(groupSenderAllowed(RUBEN, false, [], [PEER_BOT])).toBe(true)
+  })
+  test('mens buiten de kanaal-allowFrom valt weg', () => {
+    expect(groupSenderAllowed(RUBEN, false, [OWNER], [PEER_BOT])).toBe(false)
+  })
+  test('peer-bot komt binnen, ook als de kanaal-allowFrom alleen mensen noemt', () => {
+    expect(groupSenderAllowed(PEER_BOT, true, [OWNER], [PEER_BOT])).toBe(true)
+  })
+  test('een mens met het id van een peer-bot krijgt geen uitzondering', () => {
+    expect(groupSenderAllowed(PEER_BOT, false, [OWNER], [PEER_BOT])).toBe(false)
   })
 })
