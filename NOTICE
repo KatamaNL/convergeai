@@ -1,0 +1,4 @@
+convergeAI
+Gebaseerd op de Discord channel-plugin uit anthropics/claude-plugins-official
+(external_plugins/discord, versie 0.0.6), Apache License 2.0. De eerste commit van deze repo
+is een ongewijzigde kopie daarvan; alle wijzigingen staan in de latere commits.

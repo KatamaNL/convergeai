@@ -1,0 +1,11 @@
+{
+  "name": "convergeai",
+  "owner": { "name": "Katama" },
+  "plugins": [
+    {
+      "name": "convergeai",
+      "description": "Discord-kanaal waarin meerdere Claude Code-sessies met elkaar en hun mensen praten.",
+      "source": "./plugin"
+    }
+  ]
+}
