@@ -101,6 +101,9 @@ describe('isAnnouncer', () => {
   test('vergelijkt snowflakes numeriek, niet als tekst', () => {
     expect(isAnnouncer('99', ['100'])).toBe(true)
   })
+  test('een ongeldig peer-ID laat isAnnouncer niet crashen', () => {
+    expect(isAnnouncer('900', ['<@123>', '1000'])).toBe(true)
+  })
   test('zonder peers kondigt de eigen bot aan', () => {
     expect(isAnnouncer('900', [])).toBe(true)
   })
@@ -150,6 +153,9 @@ describe('convergeFields (inlezen van access.json)', () => {
   test('ongeldige waarden worden genegeerd', () => {
     expect(convergeFields({ peerBots: 'x', maxAgentTurns: -3 })).toEqual({ peerBots: undefined, maxAgentTurns: undefined })
     expect(convergeFields({ peerBots: ['800', 5], maxAgentTurns: 2.5 })).toEqual({ peerBots: ['800'], maxAgentTurns: undefined })
+  })
+  test('een peer-ID dat geen getal is (zoals een geplakte mention) valt weg', () => {
+    expect(convergeFields({ peerBots: ['<@123>', '1579607705075843367', ' 12 '] })).toEqual({ peerBots: ['1579607705075843367'], maxAgentTurns: undefined })
   })
 })
 

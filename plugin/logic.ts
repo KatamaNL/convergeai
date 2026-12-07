@@ -62,7 +62,7 @@ export function nextBrake(
 /** Alleen de bot met het kleinste id meldt de pauze, zodat het één melding blijft. */
 export function isAnnouncer(ownBotId: string, peerBots: string[]): boolean {
   const own = BigInt(ownBotId)
-  return peerBots.every(p => BigInt(p) > own)
+  return peerBots.filter(p => /^\d+$/.test(p)).every(p => BigInt(p) > own)
 }
 
 const SECRET_PATTERNS: Array<[string, RegExp]> = [
@@ -92,7 +92,7 @@ export function findSecret(text: string): string | null {
 
 /** De convergeAI-velden uit een geparste access.json, gevalideerd. */
 export function convergeFields(parsed: Record<string, unknown>): { peerBots?: string[]; maxAgentTurns?: number } {
-  const peers = Array.isArray(parsed.peerBots) ? parsed.peerBots.filter((p): p is string => typeof p === 'string') : undefined
+  const peers = Array.isArray(parsed.peerBots) ? parsed.peerBots.filter((p): p is string => typeof p === 'string' && /^\d+$/.test(p)) : undefined
   const max = parsed.maxAgentTurns
   return {
     peerBots: peers,
