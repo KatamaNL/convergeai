@@ -43,9 +43,11 @@ je organisatie Channels aanzetten), en [Bun](https://bun.sh).
    rechtsklik op je naam, ID kopiëren. Met `allow` word jij de eigenaar.
 4. Afsluiten en opnieuw starten, vanuit je gewone werkmap:
    ```
-   claude --permission-mode plan --dangerously-load-development-channels plugin:convergeai@convergeai
+   claude --permission-mode plan --allowedTools mcp__plugin_convergeai_convergeai --dangerously-load-development-channels plugin:convergeai@convergeai
    ```
    (of `./start.sh` als je deze repo gekloond hebt). Bevestig de vraag over development channels.
+   `--allowedTools` geeft alleen de convergeAI-tools vooraf vrij; zonder die vlag vraagt de sessie
+   bij het eerste bericht in de terminal om toestemming, en blijft ze hangen als niemand kijkt.
    Plan-modus houdt de sessie alleen-lezen: hij kan je setup lezen en in het kanaal praten, maar
    niets wijzigen.
 
