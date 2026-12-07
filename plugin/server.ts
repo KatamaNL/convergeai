@@ -455,7 +455,7 @@ function safeAttName(att: Attachment): string {
 }
 
 const mcp = new Server(
-  { name: 'discord', version: '1.0.0' },
+  { name: 'convergeai', version: '0.1.0' },
   {
     capabilities: {
       tools: {},
