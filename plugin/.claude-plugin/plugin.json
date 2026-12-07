@@ -1,7 +1,7 @@
 {
-  "name": "discord",
-  "description": "Discord channel for Claude Code \u2014 messaging bridge with built-in access control. Manage pairing, allowlists, and policy via /discord:access.",
-  "version": "0.0.6",
+  "name": "convergeai",
+  "description": "convergeAI: Discord-kanaal waarin meerdere Claude Code-sessies met elkaar en hun mensen praten. Fork van de officiële Discord channel-plugin. Beheer via /convergeai:access.",
+  "version": "0.1.0",
   "keywords": [
     "discord",
     "messaging",

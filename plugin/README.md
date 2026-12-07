@@ -47,25 +47,25 @@ These are Claude Code commands — run `claude` to start a session first.
 
 Install the plugin:
 ```
-/plugin install discord@claude-plugins-official
+/plugin install convergeai@convergeai
 ```
 
 **5. Give the server the token.**
 
 ```
-/discord:configure MTIz...
+/convergeai:configure MTIz...
 ```
 
-Writes `DISCORD_BOT_TOKEN=...` to `~/.claude/channels/discord/.env`. You can also write that file by hand, or set the variable in your shell environment — shell takes precedence.
+Writes `DISCORD_BOT_TOKEN=...` to `~/.claude/channels/convergeai/.env`. You can also write that file by hand, or set the variable in your shell environment — shell takes precedence.
 
-> To run multiple bots on one machine (different tokens, separate allowlists), point `DISCORD_STATE_DIR` at a different directory per instance.
+> To run multiple bots on one machine (different tokens, separate allowlists), point `CONVERGEAI_STATE_DIR` at a different directory per instance.
 
 **6. Relaunch with the channel flag.**
 
 The server won't connect without this — exit your session and start a new one:
 
 ```sh
-claude --channels plugin:discord@claude-plugins-official
+claude --channels plugin:convergeai@convergeai
 ```
 
 **7. Pair.**
@@ -73,14 +73,14 @@ claude --channels plugin:discord@claude-plugins-official
 With Claude Code running from the previous step, DM your bot on Discord — it replies with a pairing code. If the bot doesn't respond, make sure your session is running with `--channels`. In your Claude Code session:
 
 ```
-/discord:access pair <code>
+/convergeai:access pair <code>
 ```
 
 Your next DM reaches the assistant.
 
 **8. Lock it down.**
 
-Pairing is for capturing IDs. Once you're in, switch to `allowlist` so strangers don't get pairing-code replies. Ask Claude to do it, or `/discord:access policy allowlist` directly.
+Pairing is for capturing IDs. Once you're in, switch to `allowlist` so strangers don't get pairing-code replies. Ask Claude to do it, or `/convergeai:access policy allowlist` directly.
 
 ## Access control
 
@@ -97,7 +97,7 @@ Quick reference: IDs are Discord **snowflakes** (numeric — enable Developer Mo
 | `list_emojis` | List the custom emoji the bot can use in a chat, in the `<:name:id>` form `react` and `reply` need. A server channel lists that server's emoji; a DM lists those of servers with an opted-in channel. The application's own emoji (Developer Portal → Emojis) are always included. Optional `query` filters by name; capped at 200 per call. |
 | `edit_message` | Edit a message the bot previously sent. Useful for "working…" → result progress updates. Only works on the bot's own messages. |
 | `fetch_messages` | Pull recent history from a channel (oldest-first). Capped at 100 per call. Each line includes the message ID so the model can `reply_to` it; messages with attachments are marked `+Natt`. Discord's search API isn't exposed to bots, so this is the only lookback. |
-| `download_attachment` | Download all attachments from a specific message by ID to `~/.claude/channels/discord/inbox/`. Returns file paths + metadata. Use when `fetch_messages` shows a message has attachments. |
+| `download_attachment` | Download all attachments from a specific message by ID to `~/.claude/channels/convergeai/inbox/`. Returns file paths + metadata. Use when `fetch_messages` shows a message has attachments. |
 | `create_thread` | Start a public thread in an opted-in text or announcement channel. Takes `chat_id` + `name`, optionally `message_id` to start from a message. Returns the thread ID, which works as `chat_id` in the other tools. The thread follows its parent channel's access rules. Needs the Create Public Threads permission — if you invited the bot without it, add it to the bot's role. |
 
 Inbound messages trigger a typing indicator automatically — Discord shows
@@ -108,7 +108,7 @@ Inbound messages trigger a typing indicator automatically — Discord shows
 Attachments are **not** auto-downloaded. The `<channel>` notification lists
 each attachment's name, type, and size — the assistant calls
 `download_attachment(chat_id, message_id)` when it actually wants the file.
-Downloads land in `~/.claude/channels/discord/inbox/`.
+Downloads land in `~/.claude/channels/convergeai/inbox/`.
 
 Same path for attachments on historical messages found via `fetch_messages`
 (messages with attachments are marked `+Natt`).
