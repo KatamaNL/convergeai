@@ -79,32 +79,44 @@ hb_slot() {
     # Een starter die net mkdir deed, schrijft zijn eigenaar binnen milliseconden: even wachten.
     hb_eigenaar "$map" > /dev/null || sleep 1
     hb_eigenaar_levend "$map" && return 3
-    if ! mkdir "$over" 2>/dev/null; then
-      # Een overname duurt milliseconden; een overnameslot ouder dan 10 s is van een gecrashte starter.
-      ouder=$(head -c 20 "$over/sinds" 2>/dev/null)
-      case "$ouder" in '' | *[!0-9]*) ouder=0 ;; esac
+    # Overnameslot: een symlink met "<epoch>.<pid>" als doel. ln -s is atomair en draagt zijn tijd in
+    # één stap, dus een half aangemaakt slot bestaat niet. Een overname duurt milliseconden; een slot
+    # ouder dan 10 s is van een gecrashte starter.
+    if ! ln -s "$(date +%s).$$" "$over" 2>/dev/null; then
+      ouder=$(readlink "$over" 2>/dev/null)
+      ouder=${ouder%%.*}
+      case "$ouder" in '' | *[!0-9]*) return 3 ;; esac
       [ $(($(date +%s) - ouder)) -gt 10 ] || return 3
-      rm -rf "$over"
-      mkdir "$over" 2>/dev/null || return 3
+      rm -f "$over"
+      ln -s "$(date +%s).$$" "$over" 2>/dev/null || return 3
     fi
-    date +%s > "$over/sinds" 2>/dev/null
     if hb_eigenaar_levend "$map" || ! mv "$map" "$map.dood.$$" 2>/dev/null; then
-      rm -rf "$over"
+      rm -f "$over"
       return 3
     fi
     rm -rf "$map.dood.$$"
     if ! mkdir "$map" 2>/dev/null; then
-      rm -rf "$over"
+      rm -f "$over"
       return 3
     fi
-    rm -rf "$over"
   fi
+  # Het overnameslot (als we het hebben) gaat pas weg als de nieuwe eigenaar er staat.
   if printf '%s\t%s\n' "$pid" "$ls" > "$map/eigenaar.nieuw.$$" 2>/dev/null &&
     mv -f "$map/eigenaar.nieuw.$$" "$map/eigenaar" 2>/dev/null; then
+    hb_slot_los_overname "$over" "$$"
     return 0
   fi
   rm -rf "$map"
+  hb_slot_los_overname "$over" "$$"
   return 4
+}
+
+# hb_slot_los_overname <slot> <pid>: haal het overnameslot weg als het van deze pid is.
+hb_slot_los_overname() {
+  local doel
+  doel=$(readlink "$1" 2>/dev/null) || return 0
+  [ "${doel#*.}" = "$2" ] && rm -f "$1"
+  return 0
 }
 
 # hb_vreemd <uitgezonderde pid>: pids van andere claude-processen met het convergeAI-kanaal in de args.

@@ -82,6 +82,15 @@ wait
 n=0; for p in p1 p2; do [ -e "$TMP/uit-$p.pid" ] && n=$((n + 1)); done
 if [ "$n" -eq 1 ]; then ok "tegelijk: precies één start (exit $(cat "$TMP/rc-p1") en $(cat "$TMP/rc-p2"))"; else fout "tegelijk: $n starts"; fi
 
+# 4b. overnameslot van een andere starter: vers → exit 3; verlopen (ouder dan 10 s) → overname
+STATE=4b; draai dood-eerst
+ln -s "$(date +%s).1" "$(inst).overname"
+draai vers-overnameslot
+if [ "$RC" -eq 3 ] && [ ! -e "$OUT.pid" ]; then ok "vers overnameslot: exit 3"; else fout "vers overnameslot: exit $RC"; fi
+rm -f "$(inst).overname"; ln -s "$(( $(date +%s) - 60 )).1" "$(inst).overname"
+draai oud-overnameslot
+if [ "$RC" -eq 0 ] && [ -e "$OUT.pid" ] && [ ! -L "$(inst).overname" ]; then ok "verlopen overnameslot: overgenomen en opgeruimd"; else fout "verlopen overnameslot: exit $RC"; fi
+
 # 5. venster
 for t in 0759 2200 0000; do
   STATE=5$t; draai buiten-$t HERRIE_BOT_NU=$t

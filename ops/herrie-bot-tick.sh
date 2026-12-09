@@ -96,12 +96,16 @@ gezond() {
 }
 
 dialoog_bevestigen() {
-  local pane
+  local pane scherm
   [ -e "$HB_INST/enter" ] && return 0
   pane=$(pane_van "$PID")
   [ -n "$pane" ] || return 0
-  if tmux capture-pane -p -t "$pane" 2>/dev/null | tail -n 15 | grep -q 'Loading development channels' &&
-    tmux capture-pane -p -t "$pane" 2>/dev/null | tail -n 15 | grep -q 'I am using this for local development'; then
+  # De laatste 15 regels met inhoud: in een hoog pane staan onder de dialoog lege regels.
+  scherm=$(tmux capture-pane -p -t "$pane" 2>/dev/null | awk '
+    { r[NR] = $0; if ($0 ~ /[^[:space:]]/) n = NR }
+    END { s = n - 14; if (s < 1) s = 1; for (i = s; i <= n; i++) print r[i] }')
+  if printf '%s\n' "$scherm" | grep -q 'Loading development channels' &&
+    printf '%s\n' "$scherm" | grep -q 'I am using this for local development'; then
     if zelfde_bot && [ "$(pane_van "$PID")" = "$pane" ]; then
       tmux send-keys -t "$pane" Enter
       : > "$HB_INST/enter"

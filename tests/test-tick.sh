@@ -136,6 +136,10 @@ nieuw dialoog-bovenaan; instantie 4242 claude $((NU - 60)); printf '%%5 4242\n' 
 { printf '%s\n' "$DIALOOG"; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do echo "regel $i"; done; } > "$T/scherm"; tik 0801
 heeft tmux.log send-keys && fout "dialoog buiten de laatste 15 regels: toch Enter" || ok "dialoog buiten de laatste 15 regels: geen Enter"
 
+nieuw dialoog-lege-regels; instantie 4242 claude $((NU - 60)); printf '%%5 4242\n' > "$T/panes"
+{ printf '%s\n' "$DIALOOG"; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do echo "   "; done; } > "$T/scherm"; tik 0801
+heeft tmux.log 'send-keys -t %5 Enter' && ok "dialoog met lege regels eronder: Enter" || fout "dialoog met lege regels eronder: geen Enter"
+
 # 9. heartbeat: drie ongezonde tikken → stoproute; vers hart zet de teller terug
 nieuw ongezond; instantie 4242 claude $((NU - 600)); hart $(( (NU - 500) * 1000 )); printf '%%5 4242\n' > "$T/panes"
 tik 1000; tik 1000
