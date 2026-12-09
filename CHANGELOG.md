@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `start.sh` schrijft vóór `exec claude` een marker `~/.claude/state/convergeai/marker` (`pid<TAB>lstart<TAB>dag`), zodat de sessiegrens op de Mini Herrie Bot niet meetelt (dotfiles-claude issue-1601); faalt het schrijven, dan start de sessie gewoon. Met `tests/test-start.sh` (bash 3.2 en de bash in PATH, ook onder `-e -o pipefail`) als CI-stap (2026-12-09) (@herriaan)
 - `start.sh` en de README starten met `--allowedTools mcp__plugin_convergeai_convergeai`, zodat een onbemande sessie niet blijft hangen op een toestemmingsvraag voor `fetch_messages` of `reply` (gemeten bij Herrie Bot, 7 dec 2026) (@herriaan)
 
 ## 0.1.0 (2026-12-07)

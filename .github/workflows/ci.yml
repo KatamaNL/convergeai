@@ -14,6 +14,8 @@ jobs:
         working-directory: plugin
     steps:
       - uses: actions/checkout@v4
+      - run: bash tests/test-start.sh
+        working-directory: .
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
