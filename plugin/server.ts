@@ -43,7 +43,7 @@ import { randomBytes } from 'crypto'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, statSync, renameSync, realpathSync, chmodSync } from 'fs'
 import { homedir } from 'os'
 import { join, sep } from 'path'
-import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, convergeFields, mayUpdateBrake, groupSenderAllowed, type BrakeState, type SenderKind } from './logic'
+import { classifySender, nextBrake, initialBrake, isAnnouncer, findSecret, convergeFields, mayUpdateBrake, groupSenderAllowed, heartbeatRegel, type BrakeState, type SenderKind } from './logic'
 
 const STATE_DIR = process.env.CONVERGEAI_STATE_DIR ?? join(homedir(), '.claude', 'channels', 'convergeai')
 const ACCESS_FILE = join(STATE_DIR, 'access.json')
@@ -455,7 +455,7 @@ function safeAttName(att: Attachment): string {
 }
 
 const mcp = new Server(
-  { name: 'convergeai', version: '0.1.0' },
+  { name: 'convergeai', version: '0.2.0' },
   {
     capabilities: {
       tools: {},
@@ -1064,6 +1064,23 @@ async function handleInbound(msg: Message, kind: SenderKind = 'human'): Promise<
 client.once('ready', c => {
   process.stderr.write(`convergeai channel: gateway connected as ${c.user.tag}\n`)
 })
+
+// Opt-in heartbeat (issue-3): met CONVERGEAI_HEARTBEAT=<pad> schrijft de server elke 30 s een regel
+// zolang de gateway verbonden is, zodat een supervisor een werkende bot van een levend maar dood
+// proces kan onderscheiden. Zonder de variabele gebeurt er niets.
+const HEARTBEAT = process.env.CONVERGEAI_HEARTBEAT
+if (HEARTBEAT) {
+  setInterval(() => {
+    const regel = heartbeatRegel(client.isReady(), client.ws.ping, Date.now(), process.pid)
+    if (regel === null) return
+    try {
+      writeFileSync(HEARTBEAT + '.tmp', regel)
+      renameSync(HEARTBEAT + '.tmp', HEARTBEAT)
+    } catch (err) {
+      process.stderr.write(`convergeai channel: heartbeat failed: ${err}\n`)
+    }
+  }, 30_000).unref()
+}
 
 client.login(TOKEN).catch(err => {
   process.stderr.write(`convergeai channel: login failed: ${err}\n`)

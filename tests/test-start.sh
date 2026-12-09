@@ -35,8 +35,11 @@ printf '#!/bin/sh\nexit 1\n' > "$TMP/psstub/ps"
 chmod +x "$TMP/psstub/ps"
 
 VERWACHT_ARGV="$TMP/verwacht-argv"
-printf '%s\n' --permission-mode plan --allowedTools mcp__plugin_convergeai_convergeai \
-  --dangerously-load-development-channels plugin:convergeai@convergeai een "twee drie" > "$VERWACHT_ARGV"
+VAST="--dangerously-load-development-channels plugin:convergeai@convergeai --permission-mode dontAsk --allowedTools mcp__plugin_convergeai_convergeai__*"
+GUARD_JSON='{"hooks":{"PreToolUse":[{"matcher":"*","hooks":[{"type":"command","command":"'"$ROOT"'/ops/kanaal-guard.sh","timeout":10,"onFailure":"block"}]}]}}'
+# vast_argv: de vaste vlaggen plus de guard, één per regel
+vast_argv() { (set -f; printf '%s\n' $VAST --settings "$GUARD_JSON"); }
+(vast_argv; printf '%s\n' -- "een twee drie") > "$VERWACHT_ARGV"
 
 # draai <naam> <marker> <PATH-voorvoegsel> [bash-opties...]
 # Zet RC, OUT (prefix van de stub-uitvoer) en ERR (stderr-bestand).
@@ -123,6 +126,48 @@ geval_c() {
   stil "$naam"
   geen_marker "$naam" "$dir" "$mk"
 }
+
+# (e) argumentvorm: vlaggen vóór een losse --, de prompt erna; zonder prompt geen kale --
+# arg_geval <naam> <verwacht-na-vast, één per regel> -- <args voor start.sh...>
+arg_geval() {
+  local naam="argv (e) $1" verwacht=$2 uit="$TMP/uit-e-$1"
+  shift 3
+  (vast_argv; [ -n "$verwacht" ] && printf '%s\n' "$verwacht") > "$uit.verwacht"
+  HOME="$TMP/home" STUB_OUT="$uit" REAL_PS="$REAL_PS" CONVERGEAI_MARKER="$TMP/e-marker" \
+    PATH="$TMP/stub:$PATH" "$BASH" "$START" "$@" 2> "$uit.err"
+  if [ $? -eq 0 ] && cmp -s "$uit.argv" "$uit.verwacht"; then ok "$naam"
+  else fout "$naam: argv $(tr '\n' '|' < "$uit.argv" 2>/dev/null), verwacht $(tr '\n' '|' < "$uit.verwacht")"; fi
+}
+NL='
+'
+arg_geval geen-args "" --
+arg_geval alleen-prompt "--${NL}hallo wereld" -- "hallo wereld"
+arg_geval meerdere-woorden "--${NL}een twee drie" -- een "twee drie"
+arg_geval continue-zonder-streep "--continue" -- --continue
+arg_geval resume-zonder-streep "--resume${NL}abc" -- --resume abc
+arg_geval prompt-met-streepje "--${NL}-x is geen vlag" -- -- "-x is geen vlag"
+arg_geval vlaggen-en-prompt "--tools${NL}ToolSearch${NL}--${NL}doe iets" -- --tools ToolSearch -- "doe iets"
+arg_geval vlaggen-zonder-prompt "--tools${NL}ToolSearch" -- --tools ToolSearch --
+arg_geval prompt-met-dubbelstreep "--model${NL}x${NL}--${NL}a -- b" -- --model x -- a -- b
+
+# (f) guard uit: geen --settings
+uit="$TMP/uit-f"
+HOME="$TMP/home" STUB_OUT="$uit" REAL_PS="$REAL_PS" CONVERGEAI_MARKER="$TMP/f-marker" CONVERGEAI_GUARD=uit \
+  PATH="$TMP/stub:$PATH" "$BASH" "$START" -- hoi 2> "$uit.err"
+(set -f; printf '%s\n' $VAST -- hoi) > "$uit.verwacht"
+if cmp -s "$uit.argv" "$uit.verwacht"; then ok "guard uit (f): geen --settings"
+else fout "guard uit (f): argv $(tr '\n' '|' < "$uit.argv" 2>/dev/null)"; fi
+
+# (g) guard die de zelftest niet doorstaat (laat alles door, of bestaat niet): exit 4, geen start
+printf '#!/bin/bash\nexit 0\n' > "$TMP/guard-open.sh"; chmod +x "$TMP/guard-open.sh"
+for g in "$TMP/guard-open.sh" "$TMP/bestaat-niet.sh" "$TMP/met spatie.sh"; do
+  uit="$TMP/uit-g-$(basename "$g" | tr -c 'a-z\n' x)"
+  HOME="$TMP/home" STUB_OUT="$uit" REAL_PS="$REAL_PS" CONVERGEAI_MARKER="$TMP/g-marker" CONVERGEAI_GUARD_PAD="$g" \
+    PATH="$TMP/stub:$PATH" "$BASH" "$START" -- hoi 2> "$uit.err"
+  rc=$?
+  if [ "$rc" -eq 4 ] && [ ! -e "$uit.pid" ] && [ -s "$uit.err" ]; then ok "kapotte guard (g) $(basename "$g"): exit 4, niet gestart, melding"
+  else fout "kapotte guard (g) $(basename "$g"): exit $rc, gestart: $([ -e "$uit.pid" ] && echo ja || echo nee)"; fi
+done
 
 echo "bash: $BASH ($BASH_VERSION)"
 geval_a gewoon 1
