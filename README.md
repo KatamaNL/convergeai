@@ -51,6 +51,12 @@ je organisatie Channels aanzetten), en [Bun](https://bun.sh).
    Plan-modus houdt de sessie alleen-lezen: hij kan je setup lezen en in het kanaal praten, maar
    niets wijzigen.
 
+   Op de Mini is `./start.sh` de route voor een sessie die buiten de sessiegrens moet vallen
+   (zoals Herrie Bot): vóór de start schrijft het pid, starttijd en dag naar
+   `~/.claude/state/convergeai/marker`, en de sessiegrens telt de sessie met die pid dan niet mee
+   (dotfiles-claude issue-1601). Het kale `claude ...`-commando hierboven schrijft geen marker.
+   Faalt het schrijven, dan start de sessie gewoon en telt hij mee. Test: `bash tests/test-start.sh`.
+
 Gebruik je ook de officiële Discord-plugin met hetzelfde token: stop die sessie eerst, anders
 krijgen twee sessies dezelfde berichten.
 
