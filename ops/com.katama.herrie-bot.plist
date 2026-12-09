@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Herrie Bot (convergeAI, issue-3): elke 60 s draait ops/herrie-bot-tick.sh. Die start de bot van
+  08:00 tot 22:00 NL in tmux-sessie Katama-algemeen (venster convergeai), bevestigt de vraag over
+  development channels, herstart hem na een crash of zonder heartbeat (hooguit eens per 10 min) en
+  stopt hem na 22:00 (/exit, na 60 s TERM, na 120 s KILL). Akkoord Herriaan 9 dec 2026.
+  Geen DOCTYPE-regel: de credential-guard houdt de Apple-DTD-URL voor een secretwaarde.
+  Geen RunAtLoad en geen KeepAlive: de tik beslist zelf op klok en instantie.
+  HOST: DE MINI (loods). De tik start nooit een tmux-server; zonder sessie gebeurt er niets.
+  INSTALLEREN (op de Mini, na de merge en een pull van ~/projects/tools/convergeai):
+    mkdir -p ~/Library/Logs/katama
+    cp ~/projects/tools/convergeai/ops/com.katama.herrie-bot.plist ~/Library/LaunchAgents/
+    plutil -lint ~/Library/LaunchAgents/com.katama.herrie-bot.plist
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.katama.herrie-bot.plist
+  Daarna herladen na een wijziging: ~/.claude/scripts/launchagent-herlaad.sh com.katama.herrie-bot
+  BACKOFF WISSEN (na het herstellen van token of spelregels): ops/herrie-bot-tick.sh met de vlag reset.
+  UITZETTEN: launchctl bootout gui/$(id -u)/com.katama.herrie-bot, en de bot stoppen met /exit in zijn venster.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.katama.herrie-bot</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/bash</string>
+		<string>/Users/herriaan/projects/tools/convergeai/ops/herrie-bot-tick.sh</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/Users/herriaan/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+		<key>HOME</key>
+		<string>/Users/herriaan</string>
+		<key>LANG</key>
+		<string>en_US.UTF-8</string>
+	</dict>
+	<key>StartInterval</key>
+	<integer>60</integer>
+	<key>StandardOutPath</key>
+	<string>/Users/herriaan/Library/Logs/katama/herrie-bot.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/herriaan/Library/Logs/katama/herrie-bot.log</string>
+</dict>
+</plist>

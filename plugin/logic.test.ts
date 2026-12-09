@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake, convergeFields, mayUpdateBrake, groupSenderAllowed } from './logic'
+import { classifySender, nextBrake, findSecret, isAnnouncer, initialBrake, convergeFields, mayUpdateBrake, groupSenderAllowed, heartbeatRegel } from './logic'
 
 const OWNER = '100'
 const RUBEN = '200'
@@ -189,5 +189,20 @@ describe('groupSenderAllowed (poort per kanaal)', () => {
   })
   test('een mens met het id van een peer-bot krijgt geen uitzondering', () => {
     expect(groupSenderAllowed(PEER_BOT, false, [OWNER], [PEER_BOT])).toBe(false)
+  })
+})
+
+describe('heartbeatRegel', () => {
+  test('niet verbonden geeft geen regel', () => {
+    expect(heartbeatRegel(false, 40, 1000, 7)).toBeNull()
+  })
+  test('nog geen ping gemeten (-1) geeft geen regel', () => {
+    expect(heartbeatRegel(true, -1, 1000, 7)).toBeNull()
+  })
+  test('geen eindige ping geeft geen regel', () => {
+    expect(heartbeatRegel(true, NaN, 1000, 7)).toBeNull()
+  })
+  test('verbonden met ping geeft tijd, pid en ping', () => {
+    expect(heartbeatRegel(true, 42.4, 1765281600000, 7)).toBe('1765281600000 7 42\n')
   })
 })

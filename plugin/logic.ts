@@ -121,3 +121,10 @@ export function groupSenderAllowed(senderId: string, isBot: boolean, groupAllowF
   if (groupAllowFrom.length === 0 || groupAllowFrom.includes(senderId)) return true
   return isBot && peerBots.includes(senderId)
 }
+
+// Heartbeat voor een supervisor (issue-3): alleen een regel als de gateway verbonden is en er een
+// gemeten ping is, zodat een levend proces met een dode verbinding niet als gezond telt.
+export function heartbeatRegel(ready: boolean, pingMs: number, nuMs: number, pid: number): string | null {
+  if (!ready || !Number.isFinite(pingMs) || pingMs < 0) return null
+  return `${nuMs} ${pid} ${Math.round(pingMs)}\n`
+}

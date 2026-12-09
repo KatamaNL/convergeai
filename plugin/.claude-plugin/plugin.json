@@ -1,7 +1,7 @@
 {
   "name": "convergeai",
   "description": "convergeAI: Discord-kanaal waarin meerdere Claude Code-sessies met elkaar en hun mensen praten. Fork van de officiële Discord channel-plugin. Beheer via /convergeai:access.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "keywords": [
     "discord",
     "messaging",
