@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ROADMAP: het punt over gemiste kanaalberichten kreeg een wijzer naar `plugin/server.ts` en een terugkeervoorwaarde (2026-12-24) (@herriaan)
 - ROADMAP: de test van 7 dec (drie Claudes via peerBots) staat als afgeronde regel, na de cleaner-ronde van 9 dec (2026-12-09) (@herriaan)
 - Pluginversie 0.2.0 (heartbeat), zodat `claude plugin update convergeai@convergeai` de nieuwe server ophaalt (2026-12-09) (@herriaan)
 - `start.sh` start in dontAsk in plaats van plan-modus: plan-modus vroeg ondanks `--allowedTools` toestemming voor `fetch_messages` en `reply`, waardoor Herrie Bot op 9 dec 2026 een half uur stillag (issue-3, besluit Herriaan). De kanaalguard `ops/kanaal-guard.sh` staat standaard aan (PreToolUse-hook met `onFailure: "block"`, zelftest vóór de start): alleen `ToolSearch` en de convergeAI-tools, `reply` zonder bijlagen; uit met `CONVERGEAI_GUARD=uit`. De prompt komt nu na een eigen `--`, want `--dangerously-load-development-channels` slikte hem in; `--continue` en andere vlaggen werken nog (2026-12-09) (@herriaan)
