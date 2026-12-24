@@ -8,7 +8,9 @@ jobs:
   test:
     # Draft-poort: op een draft-PR draait niets.
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    # Vast op 24.04: ubuntu-latest is 26.04 en daar is mkdir (uutils 0.10.0) niet atomair (24 dec 2026: 197 van
+    # 1500 keer slaagden twee gelijktijdige mkdir's), dus het instantieslot van ops/ faalt er. De bot draait op macOS.
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: plugin

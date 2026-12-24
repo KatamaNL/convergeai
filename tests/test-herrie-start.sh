@@ -80,13 +80,7 @@ STATE=4
 ( draai p2 STUB_SLAAP=2; echo "$RC" > "$TMP/rc-p2" ) &
 wait
 n=0; for p in p1 p2; do [ -e "$TMP/uit-$p.pid" ] && n=$((n + 1)); done
-if [ "$n" -eq 1 ]; then ok "tegelijk: precies één start (exit $(cat "$TMP/rc-p1") en $(cat "$TMP/rc-p2"))"; else
-  fout "tegelijk: $n starts"
-  for p in p1 p2; do printf 'DIAG %s pid=%s rc=%s log=%s\n' "$p" "$(cat "$TMP/uit-$p.pid")" "$(cat "$TMP/rc-$p")" "$(cat "$TMP/uit-$p.log")"; done
-  ls -laR "$TMP/state-4"; cat "$TMP/state-4/herrie-bot.instantie/eigenaar"
-fi
-# DIAG: hoe stabiel is lstart van een vaste pid?
-sleep 5 & v=$!; for i in $(seq 1 400); do TZ=UTC LC_ALL=C ps -o lstart= -p $v; done | sort | uniq -c | sed 's/^/DIAG lstart /'; wait
+if [ "$n" -eq 1 ]; then ok "tegelijk: precies één start (exit $(cat "$TMP/rc-p1") en $(cat "$TMP/rc-p2"))"; else fout "tegelijk: $n starts"; fi
 
 # 4b. overnameslot van een andere starter: vers → exit 3; verlopen (ouder dan 10 s) → overname
 STATE=4b; draai dood-eerst

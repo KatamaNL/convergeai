@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI draait vast op `ubuntu-24.04`: op `ubuntu-latest` (26.04) is `mkdir` niet atomair, waardoor de test "twee tegelijk" van `tests/test-herrie-start.sh` telkens faalde. Op macOS, waar de bot draait, is `mkdir` wel atomair (2026-12-24) (@herriaan)
 - ROADMAP: het punt over gemiste kanaalberichten kreeg een wijzer naar `plugin/server.ts` en een terugkeervoorwaarde (2026-12-24) (@herriaan)
 - ROADMAP: de test van 7 dec (drie Claudes via peerBots) staat als afgeronde regel, na de cleaner-ronde van 9 dec (2026-12-09) (@herriaan)
 - Pluginversie 0.2.0 (heartbeat), zodat `claude plugin update convergeai@convergeai` de nieuwe server ophaalt (2026-12-09) (@herriaan)
